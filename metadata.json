@@ -1,0 +1,8 @@
+{
+  "name": "MultiCalc AI – Smart Engineering Mathematics Studio",
+  "description": "Interactive multivariable calculus and engineering mathematics studio featuring Jacobian transformations, functional dependence testing, error propagation, Hessian extrema classification, Lagrange multipliers, 3D surface plotting, and an AI math tutor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
