@@ -9,6 +9,7 @@ import {
   Home,
   Info,
   Loader2,
+  LogOut,
   Menu,
   Scale,
   TrendingUp,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 import { STUDIO_MODULES, type StudioRoute } from './data/studioData';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { OwnerAuthGate, type OwnerSessionContextValue } from './components/OwnerAuthGate';
 import { HomeView } from './components/views/HomeView';
 
 // Code-split secondary studios so initial landing payload loads fast on mobile networks
@@ -92,7 +94,7 @@ function ModuleLoadingFallback() {
   );
 }
 
-export default function App() {
+function StudioShell({ session }: { session: OwnerSessionContextValue }) {
   const [route, setRoute] = useState<StudioRoute>(() => readRouteFromHash());
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [extremaExprOverride, setExtremaExprOverride] = useState<string | undefined>(undefined);
@@ -252,9 +254,22 @@ export default function App() {
           </nav>
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-800/80 px-5 py-3.5 text-xs">
-          <span className="text-slate-400">Multivariable Suite</span>
-          <span className="font-mono text-violet-300">8 Modules</span>
+        <div className="space-y-2.5 border-t border-slate-800/80 px-5 py-3.5 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="truncate font-mono text-[11px] text-slate-400" title={session.user.email ?? undefined}>
+              {session.user.email}
+            </span>
+            <span className="shrink-0 font-mono text-[11px] text-violet-300">Private</span>
+          </div>
+          <button
+            type="button"
+            data-testid="sidebar-lock-btn"
+            onClick={() => void session.signOutOwner()}
+            className="flex min-h-[38px] w-full items-center justify-center gap-2 rounded-xl border border-slate-800 bg-[#0B1120] px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:border-slate-600 hover:text-white"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Lock &amp; Sign Out
+          </button>
         </div>
       </aside>
 
@@ -303,13 +318,22 @@ export default function App() {
             ))}
           </nav>
 
-          <div className="shrink-0">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={() => navigate('tutor')}
               className="min-h-[38px] rounded-xl bg-violet-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-violet-500 whitespace-nowrap shrink-0 sm:px-4"
             >
               Open AI Tutor
+            </button>
+            <button
+              type="button"
+              onClick={() => void session.signOutOwner()}
+              aria-label="Lock and sign out"
+              title="Lock & Sign Out"
+              className="inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-xl border border-slate-800 bg-[#0B1120] text-slate-300 transition-colors hover:border-slate-600 hover:text-white"
+            >
+              <LogOut className="h-4 w-4" />
             </button>
           </div>
         </header>
@@ -333,7 +357,9 @@ export default function App() {
                   onAnalyzeExtrema={handleAnalyzeExtremaFrom3D}
                 />
               )}
-              {route === 'tutor' && <TutorView onNavigate={navigate} />}
+              {route === 'tutor' && (
+                <TutorView onNavigate={navigate} getIdToken={session.getIdToken} />
+              )}
               {route === 'formulas' && <FormulaLibraryView onNavigate={navigate} />}
             </Suspense>
           </ErrorBoundary>
@@ -370,5 +396,11 @@ export default function App() {
         </footer>
       </div>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <OwnerAuthGate>{(session) => <StudioShell session={session} />}</OwnerAuthGate>
   );
 }

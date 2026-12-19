@@ -11,10 +11,12 @@ A public, responsive B.Tech Semester 1 Unit III multivariable calculus web appli
 - **07 · Formula Library & Quiz Center**: Searchable Unit III formulas, worked examples, and Beginner/Intermediate/Advanced MCQ quizzes with score summaries.
 - **08 · 3D Visualization**: Interactive 3D surface plotter with drag/touch orbit, pinch-to-zoom, and presets.
 
-## Architecture & Multi-User Safety
+## Architecture & Owner-Only Private Mode
 
-- **Zero Login Required**: All calculators, 3D visualizations, formulas, and quizzes run independently inside each visitor's browser memory with zero shared mutable server state.
-- **Secure API Boundary**: `GEMINI_API_KEY` stays strictly on the server (`server.ts` for Node hosting or `netlify/functions/tutor.ts` on Netlify) and is never exposed in frontend code.
+- **Private Access Gate**: Currently locked strictly to the authorized owner Google account (`battulatharv1@gmail.com`) via Firebase Authentication (Google Sign-In). All calculators, 3D visualizations, formulas, quizzes, and navigation remain hidden until the owner signs in.
+- **Server-Side Verification**: `POST /api/tutor` (both `server.ts` and `netlify/functions/tutor.ts`) cryptographically verifies the caller's Firebase ID token and requires a verified owner email before invoking Gemini.
+- **Database Rules**: `firestore.rules` uses a default-deny posture restricting all reads/writes strictly to the verified owner email.
+- **Secure API Boundary**: `GEMINI_API_KEY` stays strictly on the server and is never exposed in frontend code.
 
 ## Local Development
 
@@ -42,4 +44,4 @@ npm run build
    - **Publish directory**: `dist`
    - **Functions directory**: `netlify/functions`
 4. *(Optional for Module 06 AI Tutor)* In Netlify **Site configuration → Environment variables**, add `GEMINI_API_KEY` with your Gemini API key, then trigger a deploy.
-5. Open your live `.netlify.app` URL—all 8 modules work publicly for simultaneous visitors across phones, tablets, and desktops.
+5. Add your live Netlify domain under **Firebase Console → Authentication → Settings → Authorized domains** so Google Sign-In works on your custom URL.

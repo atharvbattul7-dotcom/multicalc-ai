@@ -20,6 +20,7 @@ import { ModuleHeader } from './ModuleHeader';
 
 interface TutorViewProps {
   onNavigate: (route: StudioRoute) => void;
+  getIdToken?: () => Promise<string>;
 }
 
 interface TutorMessage {
@@ -78,7 +79,7 @@ const MODES: Array<{ id: TutorMode; label: string; description: string }> = [
   { id: 'hint', label: 'Hint Only', description: 'Guiding setup without spoiler' },
 ];
 
-export function TutorView({ onNavigate }: TutorViewProps) {
+export function TutorView({ onNavigate, getIdToken }: TutorViewProps) {
   const [selectedTopic, setSelectedTopic] = useState<TutorTopicId>('all');
   const [selectedMode, setSelectedMode] = useState<TutorMode>('solution');
   const [messages, setMessages] = useState<TutorMessage[]>([]);
@@ -159,9 +160,15 @@ export function TutorView({ onNavigate }: TutorViewProps) {
     }, 28000);
 
     try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (getIdToken) {
+        const idToken = await getIdToken();
+        headers.Authorization = `Bearer ${idToken}`;
+      }
+
       const response = await fetch('/api/tutor', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         signal: controller.signal,
         body: JSON.stringify({
           question: trimmed,

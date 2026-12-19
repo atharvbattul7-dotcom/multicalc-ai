@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { handleTutorRequest, type TutorRequestBody } from './src/server/tutorService.ts';
+import { verifyOwnerRequest } from './src/server/firebaseAuth.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -13,9 +14,15 @@ const app = express();
 app.use(express.json({ limit: '1mb' }));
 
 app.post('/api/tutor', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const authCheck = await verifyOwnerRequest(req.headers.authorization);
+  if (!authCheck.ok) {
+    res.status(authCheck.status).json({ error: authCheck.error });
+    return;
+  }
+
   const payload = (req.body && typeof req.body === 'object' ? req.body : {}) as TutorRequestBody;
   const result = await handleTutorRequest(payload);
-  res.setHeader('Cache-Control', 'no-store');
   res.status(result.status).json(result.body);
 });
 
